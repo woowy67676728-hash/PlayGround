@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5ecdb">
+  <title>Maki Wrap — Roll it. Wrap it. Unwrap &amp; eat!</title>
+  <meta name="description" content="A cozy 2D sushi-making game: pile on fillings, roll it tight, wrap it in plastic, pull the tab and eat every bite.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23e85840'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%231d3a2c'/%3E%3Ccircle cx='32' cy='32' r='15' fill='%23fff9ee'/%3E%3Ccircle cx='28' cy='28' r='7' fill='%23ff977d'/%3E%3Ccircle cx='38' cy='35' r='5' fill='%2386b45f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <a class="brand" href="#" id="brandHome" aria-label="Maki Wrap home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="30" fill="#e85840"/>
+            <circle cx="32" cy="32" r="22" fill="#1d3a2c"/>
+            <circle cx="32" cy="32" r="15" fill="#fff9ee"/>
+            <circle cx="27" cy="27" r="6.5" fill="#ff977d"/>
+            <circle cx="38" cy="35" r="4.5" fill="#86b45f"/>
+            <circle cx="36" cy="24" r="3" fill="#f7c346"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Maki Wrap</strong>
+          <small>roll it · wrap it · unwrap &amp; eat</small>
+        </span>
+      </a>
+
+      <nav class="steps" aria-label="Progress">
+        <button class="step-chip active" data-step-chip="fill" type="button" aria-current="step">
+          <span class="step-n"><i>1</i></span><span class="step-label">Fill</span>
+        </button>
+        <span class="step-line" aria-hidden="true"></span>
+        <button class="step-chip" data-step-chip="roll" type="button">
+          <span class="step-n"><i>2</i></span><span class="step-label">Roll</span>
+        </button>
+        <span class="step-line" aria-hidden="true"></span>
+        <button class="step-chip" data-step-chip="wrap" type="button">
+          <span class="step-n"><i>3</i></span><span class="step-label">Wrap</span>
+        </button>
+        <span class="step-line" aria-hidden="true"></span>
+        <button class="step-chip" data-step-chip="eat" type="button">
+          <span class="step-n"><i>4</i></span><span class="step-label">Eat</span>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="Mute sound" aria-pressed="false" title="Sound on">
+          <svg class="ico-sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18V6L7.6 9.5H4z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 010 6M18 6.6a7.6 7.6 0 010 10.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="ico-sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L12 18V6L7.6 9.5H4z" fill="currentColor"/><path d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="pill-btn" id="newRollBtn" type="button" title="Start a brand-new roll">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 11-2.05-4.95M19 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>New roll</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="game-grid">
+      <section class="stage-card" id="stageCard" aria-label="Sushi prep station">
+        <div class="stage-deco deco-sun" aria-hidden="true"></div>
+        <div class="stage-deco deco-leaf deco-leaf-a" aria-hidden="true"></div>
+        <div class="stage-deco deco-leaf deco-leaf-b" aria-hidden="true"></div>
+
+        <div class="stage-top">
+          <div class="stage-tag"><span class="stage-tag-num" id="stageTagNum">01</span><span id="stageTagText">Fill it up</span></div>
+          <div class="stage-meta" id="stageMeta">3 fillings</div>
+        </div>
+
+        <div class="stage-scene" id="stageScene">
+          <div class="scene-host" id="sceneHost"></div>
+          <div class="gesture-hint" id="gestureHint" aria-hidden="true"></div>
+          <div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+        </div>
+
+        <div class="stage-bubble" id="stageBubble" aria-live="polite">
+          <span class="bubble-dot" aria-hidden="true"></span>
+          <span id="bubbleText">Pick a filling — or type your own!</span>
+        </div>
+      </section>
+
+      <aside class="panel" id="panel" aria-label="Game controls">
+        <div class="panel-scroll" id="panelScroll"></div>
+        <div class="panel-footer" id="panelFooter"></div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="result-overlay" id="resultOverlay" hidden>
+    <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+    <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <button class="result-close" id="resultClose" type="button" aria-label="Close result">×</button>
+      <div class="result-stamp" aria-hidden="true"><span>おいしい</span><strong>YUM!</strong></div>
+      <p class="result-kicker" id="resultKicker">ORDER UP · ROLL #1</p>
+      <h2 id="resultTitle">Itadakimasu!</h2>
+      <p class="result-sub" id="resultSub">You unwrapped it and ate every last bite.</p>
+      <div class="result-dish">
+        <span>Today's roll</span>
+        <strong id="resultDish">Salmon Maki</strong>
+      </div>
+      <div class="result-stats">
+        <div><strong>6/6</strong><span>pieces eaten</span></div>
+        <div><strong id="resultFillings">3</strong><span>fillings packed</span></div>
+        <div><strong>100%</strong><span>unwrap clean</span></div>
+      </div>
+      <div class="result-rating" aria-label="Five out of five stars">
+        <span class="stars" aria-hidden="true">★★★★★</span>
+        <span id="resultNote">Clean plate club!</span>
+      </div>
+      <div class="result-actions">
+        <button class="btn btn-primary" id="resultAgain" type="button">Roll another <span aria-hidden="true">→</span></button>
+        <button class="btn btn-secondary" id="resultSame" type="button">Same fillings, new roll</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
